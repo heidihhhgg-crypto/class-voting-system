@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.classvote.mapper.VoteMapper">
+
+    <resultMap id="BaseResultMap" type="com.classvote.entity.Vote">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="type" column="type"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="isAnonymous" column="is_anonymous"/>
+        <result property="allowRepeat" column="allow_repeat"/>
+        <result property="showRealtime" column="show_realtime"/>
+        <result property="needItemAudit" column="need_item_audit"/>
+        <result property="classId" column="class_id"/>
+        <result property="createBy" column="create_by"/>
+        <result property="status" column="status"/>
+        <result property="isTop" column="is_top"/>
+        <result property="description" column="description"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, title, type, start_time, end_time, is_anonymous, allow_repeat,
+        show_realtime, need_item_audit, class_id, create_by, status, is_top, description, create_time
+    </sql>
+
+    <select id="findById" parameterType="long" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM vote
+        WHERE id = #{id}
+    </select>
+
+    <select id="listByClassId" parameterType="long" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM vote
+        WHERE class_id = #{classId}
+        ORDER BY is_top DESC, create_time DESC
+    </select>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM vote
+        ORDER BY is_top DESC, create_time DESC
+    </select>
+
+    <update id="updateIsTop">
+        UPDATE vote SET is_top = #{isTop} WHERE id = #{id}
+    </update>
+
+    <insert id="insert" parameterType="com.classvote.entity.Vote" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO vote(
+            title, type, start_time, end_time, is_anonymous, allow_repeat,
+            show_realtime, need_item_audit, class_id, create_by, status, is_top, description
+        ) VALUES (
+            #{title}, #{type}, #{startTime}, #{endTime}, #{isAnonymous}, #{allowRepeat},
+            #{showRealtime}, #{needItemAudit}, #{classId}, #{createBy}, #{status}, #{isTop}, #{description}
+        )
+    </insert>
+
+    <update id="update" parameterType="com.classvote.entity.Vote">
+        UPDATE vote
+        SET
+            title = #{title},
+            type = #{type},
+            start_time = #{startTime},
+            end_time = #{endTime},
+            is_anonymous = #{isAnonymous},
+            allow_repeat = #{allowRepeat},
+            show_realtime = #{showRealtime},
+            need_item_audit = #{needItemAudit},
+            class_id = #{classId},
+            create_by = #{createBy},
+            status = #{status},
+            is_top = #{isTop},
+            description = #{description}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="long">
+        DELETE FROM vote WHERE id = #{id}
+    </delete>
+
+</mapper>
+

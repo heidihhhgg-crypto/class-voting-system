@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.classvote.mapper.VoteTokenMapper">
+
+    <resultMap id="BaseResultMap" type="com.classvote.entity.VoteToken">
+        <id property="id" column="id"/>
+        <result property="voteId" column="vote_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="tokenHash" column="token_hash"/>
+        <result property="fingerprintHash" column="fingerprint_hash"/>
+        <result property="captchaQuestion" column="captcha_question"/>
+        <result property="captchaAnswerHash" column="captcha_answer_hash"/>
+        <result property="captchaExpiresAt" column="captcha_expires_at"/>
+        <result property="expiresAt" column="expires_at"/>
+        <result property="usedAt" column="used_at"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, vote_id, user_id, token_hash, fingerprint_hash,
+        captcha_question, captcha_answer_hash, captcha_expires_at,
+        expires_at, used_at, create_time
+    </sql>
+
+    <insert id="insert" parameterType="com.classvote.entity.VoteToken"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO vote_token(
+            vote_id, user_id, token_hash, fingerprint_hash,
+            captcha_question, captcha_answer_hash, captcha_expires_at,
+            expires_at, used_at, create_time
+        ) VALUES (
+            #{voteId}, #{userId}, #{tokenHash}, #{fingerprintHash},
+            #{captchaQuestion}, #{captchaAnswerHash}, #{captchaExpiresAt},
+            #{expiresAt}, #{usedAt}, #{createTime}
+        )
+    </insert>
+
+    <select id="findValidToken" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM vote_token
+        WHERE vote_id = #{voteId}
+          AND user_id = #{userId}
+          AND token_hash = #{tokenHash}
+          AND used_at IS NULL
+          AND expires_at &gt;= #{now}
+    </select>
+
+    <update id="updateFingerprint">
+        UPDATE vote_token
+        SET fingerprint_hash = #{fingerprintHash}
+        WHERE id = #{id}
+    </update>
+
+    <update id="setCaptcha">
+        UPDATE vote_token
+        SET captcha_question = #{captchaQuestion},
+            captcha_answer_hash = #{captchaAnswerHash},
+            captcha_expires_at = #{captchaExpiresAt}
+        WHERE id = #{id}
+    </update>
+
+    <select id="findActiveCaptcha" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM vote_token
+        WHERE id = #{id}
+          AND captcha_answer_hash IS NOT NULL
+          AND captcha_expires_at &gt;= #{now}
+    </select>
+
+    <update id="markUsed">
+        UPDATE vote_token
+        SET used_at = #{usedAt},
+            captcha_question = NULL,
+            captcha_answer_hash = NULL,
+            captcha_expires_at = NULL
+        WHERE id = #{id}
+    </update>
+
+    <update id="clearCaptcha">
+        UPDATE vote_token
+        SET captcha_question = NULL,
+            captcha_answer_hash = NULL,
+            captcha_expires_at = NULL
+        WHERE id = #{id}
+    </update>
+
+    <select id="countUsedByFingerprintSince" resultType="int">
+        SELECT COUNT(1)
+        FROM vote_token
+        WHERE vote_id = #{voteId}
+          AND fingerprint_hash = #{fingerprintHash}
+          AND used_at IS NOT NULL
+          AND used_at &gt;= #{since}
+    </select>
+
+</mapper>
+

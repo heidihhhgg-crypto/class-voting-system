@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.classvote.mapper.VoteAiReviewMapper">
+
+    <resultMap id="BaseResultMap" type="com.classvote.entity.VoteAiReview">
+        <id property="id" column="id"/>
+        <result property="voteId" column="vote_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="aiText" column="ai_text"/>
+        <result property="model" column="model"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <select id="findByVoteId" parameterType="long" resultMap="BaseResultMap">
+        SELECT
+        id, vote_id, user_id, ai_text, model, create_time, update_time
+        FROM vote_ai_review
+        WHERE vote_id = #{voteId}
+        LIMIT 1
+    </select>
+
+    <insert id="insert" parameterType="com.classvote.entity.VoteAiReview" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO vote_ai_review(
+            vote_id, user_id, ai_text, model, create_time, update_time
+        ) VALUES (
+            #{voteId}, #{userId}, #{aiText}, #{model}, #{createTime}, #{updateTime}
+        )
+    </insert>
+
+    <update id="updateAiText">
+        UPDATE vote_ai_review
+        SET ai_text = #{aiText},
+            model = #{model},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+</mapper>
+
